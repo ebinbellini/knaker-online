@@ -1,263 +1,100 @@
-[gd_scene load_steps=7 format=2]
+[gd_scene load_steps=9 format=3]
 
-[ext_resource path="res://imgs/card laying down.png" type="Texture" id=1]
-[ext_resource path="res://scenes/waitingroom/waiting.gd" type="Script" id=2]
-[ext_resource path="res://font/KiwiMaru80.tres" type="DynamicFont" id=3]
-[ext_resource path="res://font/KiwiMaru25.tres" type="DynamicFont" id=4]
-[ext_resource path="res://scenes/widgets/button/btn.tscn" type="PackedScene" id=5]
-
-[sub_resource type="Animation" id=1]
-resource_name = "cardfly"
-length = 2.4
-tracks/0/type = "bezier"
-tracks/0/path = NodePath("flyingcard:rect_position:x")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/keys = {
-"points": PoolRealArray( 95, -0.25, 0, 0.25, 0, 95, -0.25, 0, 0.359558, 65.1236, 618.257, -0.251259, 0.266724, 0.25, 0, 618.257, -0.25, 0, 0.25, 0 ),
-"times": PoolRealArray( 0.4, 0.7, 1.7, 2 )
-}
-tracks/1/type = "bezier"
-tracks/1/path = NodePath("flyingcard:rect_position:y")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/keys = {
-"points": PoolRealArray( 7, -0.25, 0, 0.14608, -8.16328, -100, -0.182447, 9.94785, 0.25, 0, -100, -0.25, 0, 0.180715, 14.1145, 7, -0.135586, -11.6355, 0.25, 0 ),
-"times": PoolRealArray( 0.4, 0.7, 1.7, 2 )
-}
-tracks/2/type = "bezier"
-tracks/2/path = NodePath("flyingcard:rect_rotation")
-tracks/2/interp = 1
-tracks/2/loop_wrap = true
-tracks/2/imported = false
-tracks/2/enabled = true
-tracks/2/keys = {
-"points": PoolRealArray( 0, -0.25, 0, 0.863319, 4.60358, 360, -0.881352, 6.04364, 0.25, 0 ),
-"times": PoolRealArray( 0.4, 2 )
-}
+[ext_resource type="PackedScene" path="res://ui/background.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://ui/design_panel.tscn" id="2"]
+[ext_resource type="Theme" path="res://ui/theme.tres" id="3"]
+[ext_resource type="FontVariation" path="res://ui/fonts/chelsea-small.tres" id="4"]
+[ext_resource type="FontFile" path="res://ui/fonts/adwaita-mono-regular.ttf" id="5"]
+[ext_resource type="Script" path="res://scenes/waitingroom/waiting.gd" id="6"]
+[ext_resource type="PackedScene" path="res://ui/design_button.tscn" id="7"]
 
 [node name="WaitingRoom" type="Control"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource( 2 )
+theme = ExtResource("3")
+script = ExtResource("6")
 
-[node name="White background" type="ColorRect" parent="."]
-anchor_right = 1.0
-anchor_bottom = 1.0
-__meta__ = {
-"_edit_use_anchors_": false
-}
+[node name="Background" parent="." instance=ExtResource("1")]
 
-[node name="CardFlyAnimation" type="Control" parent="."]
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-margin_left = -306.464
-margin_top = -187.54
-margin_right = 717.536
-margin_bottom = 79.4597
-rect_scale = Vector2( 0.6, 0.6 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
-[node name="Pile1" type="Control" parent="CardFlyAnimation"]
-anchor_bottom = 1.0
-margin_left = 68.0
-margin_top = -1.0
-margin_right = 427.0
-margin_bottom = -1.0
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
-[node name="TextureRect" type="TextureRect" parent="CardFlyAnimation/Pile1"]
-anchor_top = 1.0
-anchor_bottom = 1.0
-margin_left = 27.0
-margin_top = -240.0
-margin_right = 327.0
-margin_bottom = -4.99997
-texture = ExtResource( 1 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
-[node name="TextureRect2" type="TextureRect" parent="CardFlyAnimation/Pile1"]
-anchor_top = 1.0
-anchor_bottom = 1.0
-margin_left = 27.0
-margin_top = -245.0
-margin_right = 327.0
-margin_bottom = -9.99997
-texture = ExtResource( 1 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
-[node name="TextureRect3" type="TextureRect" parent="CardFlyAnimation/Pile1"]
-anchor_top = 1.0
-anchor_bottom = 1.0
-margin_left = 27.0
-margin_top = -250.0
-margin_right = 327.0
-margin_bottom = -15.0
-texture = ExtResource( 1 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
-[node name="TextureRect4" type="TextureRect" parent="CardFlyAnimation/Pile1"]
-anchor_top = 1.0
-anchor_bottom = 1.0
-margin_left = 27.0
-margin_top = -255.0
-margin_right = 327.0
-margin_bottom = -20.0
-texture = ExtResource( 1 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
-[node name="Pile2" type="Control" parent="CardFlyAnimation"]
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-margin_left = -433.065
-margin_top = -266.619
-margin_right = -74.0652
-margin_bottom = 0.38147
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
-[node name="TextureRect" type="TextureRect" parent="CardFlyAnimation/Pile2"]
-anchor_top = 1.0
-anchor_bottom = 1.0
-margin_left = 27.0
-margin_top = -240.0
-margin_right = 327.0
-margin_bottom = -4.99997
-texture = ExtResource( 1 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
-[node name="TextureRect2" type="TextureRect" parent="CardFlyAnimation/Pile2"]
-anchor_top = 1.0
-anchor_bottom = 1.0
-margin_left = 27.0
-margin_top = -245.0
-margin_right = 327.0
-margin_bottom = -9.99997
-texture = ExtResource( 1 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
-[node name="TextureRect3" type="TextureRect" parent="CardFlyAnimation/Pile2"]
-anchor_top = 1.0
-anchor_bottom = 1.0
-margin_left = 27.0
-margin_top = -250.0
-margin_right = 327.0
-margin_bottom = -15.0
-texture = ExtResource( 1 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
-[node name="TextureRect4" type="TextureRect" parent="CardFlyAnimation/Pile2"]
-anchor_top = 1.0
-anchor_bottom = 1.0
-margin_left = 27.0
-margin_top = -255.0
-margin_right = 327.0
-margin_bottom = -20.0
-texture = ExtResource( 1 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
-[node name="flyingcard" type="TextureRect" parent="CardFlyAnimation"]
-anchor_top = 1.0
-anchor_bottom = 1.0
-margin_left = 95.0
-margin_top = -260.0
-margin_right = 395.0
-margin_bottom = -24.9995
-rect_pivot_offset = Vector2( 145.713, 111.268 )
-texture = ExtResource( 1 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="CardFlyAnimation"]
-anims/cardfly = SubResource( 1 )
-
-[node name="waiting_label" type="Label" parent="."]
-margin_left = 82.0
-margin_top = 29.0
-margin_right = 919.0
-margin_bottom = 161.0
-custom_colors/font_color = Color( 0, 0, 0, 1 )
-custom_fonts/font = ExtResource( 3 )
-text = "WAITING_FPLY"
-align = 1
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
-[node name="players_label" type="Label" parent="."]
+[node name="Panel" parent="." instance=ExtResource("2")]
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-margin_left = -284.0
-margin_top = -152.0
-margin_right = -12.0
-margin_bottom = -114.0
-custom_colors/font_color = Color( 0, 0, 0, 1 )
-custom_fonts/font = ExtResource( 4 )
-text = "PLYRS_IN_ROOM"
-align = 2
-__meta__ = {
-"_edit_use_anchors_": false
-}
+offset_left = -327.6
+offset_top = -176.1
+offset_right = 327.6
+offset_bottom = 176.1
 
-[node name="startbutton" parent="." instance=ExtResource( 5 )]
-visible = false
+[node name="LobbyCodeLabel" type="Label" parent="."]
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-margin_left = -211.0
-margin_top = -87.877
-margin_right = -11.0
-margin_bottom = -39.877
+offset_left = -327.6
+offset_top = -152.1
+offset_right = 327.6
+offset_bottom = -112.1
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.282353, 0.494118, 0.235294, 1)
+text = "LOBBY_CODE"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Label" parent="startbutton" index="2"]
-text = "START_GAME"
-
-[node name="player_names" type="VBoxContainer" parent="."]
+[node name="LobbyCode" type="Label" parent="."]
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-margin_left = 31.0
-margin_top = -154.5
-margin_right = 421.0
-margin_bottom = 81.5
-__meta__ = {
-"_edit_use_anchors_": false
-}
+offset_left = -327.6
+offset_top = -126.1
+offset_right = 327.6
+offset_bottom = -70.1
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 43
+theme_override_colors/font_color = Color(0.282353, 0.494118, 0.235294, 1)
+text = "AB34"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
 
-[connection signal="pressed" from="startbutton" to="." method="start_game"]
+[node name="PlayersLabel" type="Label" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -266
+offset_top = -61.1
+offset_right = -170
+offset_bottom = -29.1
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.282353, 0.494118, 0.235294, 1)
+text = "PLAYERS"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[editable path="startbutton"]
+[node name="PlayersGrid" type="GridContainer" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -270
+offset_top = -20.1
+offset_right = 270
+offset_bottom = 45.9
+theme_override_constants/h_separation = 0
+theme_override_constants/v_separation = 14
+columns = 3
+
+[node name="StartButton" parent="." instance=ExtResource("7")]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -81.9
+offset_top = 94.3
+offset_right = 82
+offset_bottom = 127.2
+button_label = "START_BUTTON"

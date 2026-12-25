@@ -1,16 +1,16 @@
 extends Node
 
 
-onready var nametag: Label = get_node("name")
-onready var hand_cards: Control = get_node("handcards")
-onready var up_cards: Control = get_node("upcards")
-onready var down_count: Control = get_node("downarrow/down")
-onready var done: Control = get_node("done")
+@onready var nametag: Label = get_node("name")
+@onready var hand_cards: Control = get_node("handcards")
+@onready var up_cards: Control = get_node("upcards")
+@onready var down_count: Control = get_node("downarrow/down")
+@onready var done: Control = get_node("done")
 
-onready var table: Control = get_parent().get_parent()
+@onready var table: Control = get_parent().get_parent()
 
-export var pid: int = 0
-export var pname: String = ""
+@export var pid: int = 0
+@export var pname: String = ""
 
 var all_up_cards: Array = []
 
@@ -30,8 +30,8 @@ func update_cards(new_up: Array, new_downc: int, new_handc: int, locked_indexes:
 	# Add new up cards
 	for new_stack in new_up:
 		var new_top: Array = new_stack[len(new_stack)-1]
-		var txr: Texture = table.game.find_card_texture(new_top)
-		var inst: Control = table.mycard.instance()
+		var txr: Texture2D = table.game.find_card_texture(new_top)
+		var inst: Control = table.mycard.instantiate()
 		inst.disable_hover()
 		up_cards.add_child(inst)
 		inst.set_card_type(new_top[0], new_top[1], txr)

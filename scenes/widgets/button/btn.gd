@@ -17,27 +17,26 @@ var is_pressed: bool = false
 const sections: float = 48.0
 const transition_time: float = 0.2
 
-onready var tween: Tween = get_node("Tween")
-onready var anim: AnimationPlayer = get_node("anim")
-onready var label: Label = get_node("Label")
+var tween: Tween = null
+@onready var anim: AnimationPlayer = get_node("anim")
+@onready var label: Label = get_node("Label")
 
 
 func _ready():
-	connect("mouse_entered", self, "move_gradient")
-	connect("mouse_exited", self, "reset_gradient")
-	tween.connect("tween_all_completed", self, "tween_done")
-	connect("button_down", self, "pressed")
-	connect("button_up", self, "released")
+	connect("mouse_entered", Callable(self, "move_gradient"))
+	connect("mouse_exited", Callable(self, "reset_gradient"))
+	connect("button_down", Callable(self, "pressed"))
+	connect("button_up", Callable(self, "released"))
 
 
 func _process(_delta: float):
-	update()
+	queue_redraw()
 
 
 func pressed():
 	if not is_pressed:
 		is_pressed = true
-		anim.playback_speed = 1
+		anim.speed_scale = 1.0
 		anim.play("pressed")
 
 
@@ -50,33 +49,27 @@ func released():
 func move_gradient():
 	if not is_hovered:
 		is_hovered = true
-		tween.stop_all()
-		tween.interpolate_property(self, "primary",
-			primary, primary2, transition_time,
-			Tween.TRANS_LINEAR, Tween.EASE_IN)
-		tween.interpolate_property(self, "secondary",
-			secondary, secondary2, transition_time,
-			Tween.TRANS_LINEAR, Tween.EASE_OUT)
-		tween.start()
-		set_process(true)
+		start_gradient_tween(primary2, secondary2)
 
 
 func reset_gradient():
 	if is_hovered:
 		is_hovered = false
-		tween.stop_all()
-		tween.interpolate_property(self, "primary",
-			primary, primary1, transition_time,
-			Tween.TRANS_LINEAR, Tween.EASE_IN)
-		tween.interpolate_property(self, "secondary",
-			secondary, secondary1, transition_time,
-			Tween.TRANS_LINEAR, Tween.EASE_OUT)
-		tween.start()
-		set_process(true)
+		start_gradient_tween(primary1, secondary1)
+
+
+func start_gradient_tween(target_primary: Color, target_secondary: Color):
+	if tween and tween.is_valid():
+		tween.kill()
+
+	tween = create_tween().set_parallel(true)
+	tween.tween_property(self, "primary", target_primary, transition_time).set_trans(Tween.TRANS_LINEAR).set_ease(Tween.EASE_IN)
+	tween.tween_property(self, "secondary", target_secondary, transition_time).set_trans(Tween.TRANS_LINEAR).set_ease(Tween.EASE_OUT)
+	tween.finished.connect(tween_done)
+	set_process(true)
 
 
 func _draw():
-	var size: Vector2 = rect_size
 	
 	# Divide gradient into 32 rectangles
 	for i in range(sections):
@@ -88,6 +81,7 @@ func _draw():
 
 func tween_done():
 	set_process(false)
+	queue_redraw()
 
 
 func update_text(text: String):

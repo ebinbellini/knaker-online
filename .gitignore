@@ -2,3 +2,4 @@
 .import
 exports/*
 export_presets.cfg
+.godot

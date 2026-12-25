@@ -16,11 +16,11 @@
 extends Node
 
 
-onready var loader: Control = get_node("loader")
-onready var anim: AnimationPlayer = get_node("anim")
-onready var table: Control = get_node("table")
+@onready var loader: Control = get_node("loader")
+@onready var anim: AnimationPlayer = get_node("anim")
+@onready var table: Control = get_node("table")
 
-onready var net: Node = get_node("/root/net")
+@onready var net: Node = get_node("/root/net")
 
 var card_backside_texture: Resource = preload("res://cards/baksida.png")
 var leaderboard: Resource = preload("res://scenes/game/leaderboard/leaderboard.tscn")
@@ -40,7 +40,7 @@ class Card:
 	var color: int
 	var value: int
 
-onready var textures: Array = []
+@onready var textures: Array = []
 
 
 func _ready():
@@ -108,7 +108,7 @@ func load_textures():
 	textures.append(txr)
 
 
-func find_card_texture(card: Array) -> Texture:
+func find_card_texture(card: Array) -> Texture2D:
 	for txr in textures:
 		if txr.value == card[0] && txr.color == card[1]:
 			return txr.res
@@ -117,7 +117,7 @@ func find_card_texture(card: Array) -> Texture:
 
 
 func go_to_leaderboard(order: Array):
-	var inst = leaderboard.instance()
+	var inst = leaderboard.instantiate()
 	leaderboard_instance = inst
 	inst.set_names(order)
 	add_child(inst)
@@ -129,4 +129,4 @@ func update_players_who_want_to_play_again(amount: int):
 
 
 func restart_game():
-	leaderboard_instance.hide()
+	leaderboard_instance.hide_leaderboard()

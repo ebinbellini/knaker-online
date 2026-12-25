@@ -16,12 +16,14 @@
 extends Node
 
 signal player_names_changed(new_names)
-signal public_rooms_recieved(public_rooms)
+signal connected_to_server
+signal connection_failed
+signal server_disconnected
 
-#const SERVER_URL = "wss://knaker.ebinbellini.com"
-#const PORT = 1840
+# Address of the Go server. The server exposes the WebSocket endpoint on /ws.
 const SERVER_URL = "ws://127.0.0.1"
 const PORT = 1841
+const WS_PATH = "/ws"
 
 
 class Player:
@@ -44,97 +46,125 @@ var players: Array = []
 
 var username = ""
 var room_owner = false
-var rname = ""
+var room_code = ""
+
+var my_id: int = 0
+
+var socket: WebSocketPeer = null
+var connecting: bool = false
+var connected: bool = false
 
 var game: Control
 var table: Control
 
-onready var start = get_node("/root/start/ColorRect")
+@onready var start = get_node("/root/start/ColorRect")
+
 
 func _ready():
 	connect_to_server()
 
 
+func _process(_delta):
+	if socket == null:
+		return
+
+	socket.poll()
+	var state = socket.get_ready_state()
+
+	if state == WebSocketPeer.STATE_OPEN:
+		if not connected:
+			connected = true
+			connecting = false
+			emit_signal("connected_to_server")
+
+		while socket.get_available_packet_count() > 0:
+			var packet = socket.get_packet()
+			_handle_message(packet.get_string_from_utf8())
+	elif state == WebSocketPeer.STATE_CLOSED:
+		var was_connected = connected
+		var was_connecting = connecting
+		socket = null
+		connected = false
+		connecting = false
+
+		if was_connected:
+			emit_signal("server_disconnected")
+		elif was_connecting:
+			emit_signal("connection_failed")
+
+
+func _exit_tree():
+	if socket != null:
+		socket.close()
+		socket = null
+
+
 func connect_to_server():
-	var peer = WebSocketClient.new()
-	peer.connect_to_url(SERVER_URL + ":" + str(PORT), PoolStringArray([]), true)
-	get_tree().network_peer = peer
+	if socket != null:
+		socket.close()
+		socket = null
+
+	connecting = false
+	connected = false
+	my_id = 0
+
+	socket = WebSocketPeer.new()
+	var err = socket.connect_to_url(SERVER_URL + ":" + str(PORT) + WS_PATH)
+	if err != OK:
+		socket = null
+		emit_signal("connection_failed")
+		return
+
+	connecting = true
 
 
-func create_room(room_name, public):
-	rname = room_name
+func _send_message(message_type: String, fields: Dictionary = {}) -> void:
+	if socket == null or socket.get_ready_state() != WebSocketPeer.STATE_OPEN:
+		return
+
+	var message = fields.duplicate()
+	message["type"] = message_type
+	socket.send_text(JSON.stringify(message))
+
+
+func get_my_id() -> int:
+	return my_id
+
+
+func create_room():
 	room_owner = true
 	players = []
-	rpc_id(1, "create_room", room_name, public)
+	_send_message("create_room")
 
 
-func join_room(room_name):
-	rname = room_name
+func join_room(code):
 	room_owner = false
 	players = []
-	rpc_id(1, "join_room", room_name)
-
-
-func get_public_rooms():
-	rpc_id(1, "get_public_rooms")
-
-
-remote func recieve_public_rooms(public_rooms: Array):
-	if get_tree().get_rpc_sender_id() != 1:
-		return
-
-	emit_signal("public_rooms_recieved", public_rooms)
-
-
-remote func go_to_waiting_room():
-	if get_tree().get_rpc_sender_id() != 1:
-		return
-
-	load_and_go_to_waiting_room()
-
-
-func load_and_go_to_waiting_room():
-	var path = "res://scenes/waitingroom/waiting.tscn"
-	start.call_deferred("load_and_set_scene", path)
-
-
-func update_rooms():
-	rpc_id(1, "update_rooms")
+	_send_message("join_room", {"room_code": str(code)})
 
 
 func set_username(name):
-	rpc_id(1, "set_username", name)
 	username = name
-	
+	_send_message("set_username", {"name": str(name)})
+
 
 func is_room_owner():
 	return room_owner
 
 
 func request_start_game():
-	rpc_id(1, "request_start_game")
-
-
-remote func start_loading_game():
-	if get_tree().get_rpc_sender_id() != 1:
-		return
-
-	var path = "res://scenes/game/game.tscn"
-	# Wait for the scene to load, then tell the server I am ready
-	start.call_deferred("load_and_set_scene", path)
+	_send_message("request_start_game")
 
 
 func ready_for_game():
 	# Tell the server that I'm ready to start playing
-	rpc_id(1, "ready_for_game")
+	_send_message("ready_for_game")
 	call_deferred("get_game_node_ref")
 
 
-remote func all_players_ready():
-	if get_tree().get_rpc_sender_id() != 1:
-		return
-
-	game.remove_loader()
+func load_and_go_to_waiting_room():
+	var path = "res://scenes/waitingroom/waiting.tscn"
+	start.call_deferred("load_and_set_scene", path)
 
 
 func get_game_node_ref():
@@ -157,44 +187,183 @@ func player_count():
 
 
 func find_player(pid: int) -> Player:
-	return players[find_player_index(pid)]
+	var index = find_player_index(pid)
+	if index == -1:
+		return null
+	return players[index]
 
 
-remote func update_my_cards(thand: Array, tup: Array, down_count: int, locked_up_indexes: Array):
-	if get_tree().get_rpc_sender_id() != 1:
+func place_cards(cards: Array):
+	_send_message("place_cards", {"cards": cards})
+
+
+func place_down_card():
+	_send_message("place_down_card")
+
+
+func pick_up_card(card_node: Control):
+	_send_message("pick_up_card", {"card": [int(card_node.value), int(card_node.color)]})
+
+
+func put_down_card(card: Array, up_card_index: int):
+	_send_message("put_down_card", {
+		"card": [int(card[0]), int(card[1])],
+		"up_card_index": int(up_card_index),
+	})
+
+
+func place_card_on_opponent(card: Array, opponent_pid: int, stack_index: int):
+	_send_message("place_card_on_opponent", {
+		"card": [int(card[0]), int(card[1])],
+		"opponent_pid": int(opponent_pid),
+		"stack_index": int(stack_index),
+	})
+
+
+func done_trading():
+	_send_message("done_trading")
+
+
+func take_chance():
+	_send_message("take_chance")
+
+
+func pick_up_cards():
+	_send_message("pick_up_cards")
+
+
+func leaderboard_want_to_play_again():
+	_send_message("leaderboard_want_to_play_again")
+
+
+func leave_game():
+	_send_message("leave_game")
+	var path = "res://scenes/matchmaking/matchmaking.tscn"
+	start.call_deferred("load_and_set_scene", path)
+
+
+func _handle_message(text: String) -> void:
+	var parsed = JSON.parse_string(text)
+	if typeof(parsed) != TYPE_DICTIONARY:
 		return
 
-	# Recieve my cards from the server
-	my_hand = transferable_array_to_cards(thand)
-	my_up = []
-	for stack in tup:
-		my_up.append(transferable_array_to_cards(stack))
-	my_down_count = down_count
+	var message: Dictionary = parsed
+	var message_type = str(message.get("type", ""))
 
-	table.update_my_hand(thand)
-	table.update_my_up(tup, locked_up_indexes)
-	table.update_my_down_count(down_count)
+	match message_type:
+		"welcome":
+			my_id = int(message.get("id", 0))
+		"go_to_waiting_room":
+			room_code = str(message.get("room_code", room_code))
+			load_and_go_to_waiting_room()
+		"update_player_names":
+			update_player_names(_normalize_names(message.get("names", [])))
+		"start_loading_game":
+			start.call_deferred("load_and_set_scene", "res://scenes/game/game.tscn")
+		"all_players_ready":
+			if game:
+				game.remove_loader()
+		"update_my_cards":
+			update_my_cards(
+				_normalize_cards(message.get("hand", [])),
+				_normalize_stacks(message.get("up", [])),
+				int(message.get("down_count", 0)),
+				_normalize_ints(message.get("locked_up_indexes", []))
+			)
+		"update_player_cards":
+			update_player_cards(
+				int(message.get("id", 0)),
+				int(message.get("hand_count", 0)),
+				_normalize_stacks(message.get("up", [])),
+				int(message.get("down_count", 0)),
+				_normalize_ints(message.get("locked_up_indexes", []))
+			)
+		"cards_placed":
+			cards_placed(
+				_normalize_cards(message.get("cards", [])),
+				int(message.get("placer_pid", 0))
+			)
+		"unruly_move":
+			unruly_move(str(message.get("reason", "")))
+		"empty_pile":
+			empty_pile()
+		"update_done_trading_amount":
+			update_done_trading_amount(int(message.get("amount", 0)))
+		"start_playing_phase":
+			start_playing_phase()
+		"deck_amount_changed":
+			deck_amount_changed(int(message.get("amount", 0)))
+		"player_finished":
+			player_finished(int(message.get("pid", 0)), str(message.get("reason", "")))
+		"go_to_leaderboard":
+			go_to_leaderboard(_normalize_strings(message.get("order", [])))
+		"update_players_who_want_to_play_again":
+			update_players_who_want_to_play_again(int(message.get("amount", 0)))
+		"restart_game":
+			restart_game()
+		"this_player_has_turn":
+			this_player_has_turn(int(message.get("pid", 0)))
 
 
-remote func update_player_names(names: Array):
-	# names is an array consisting of elements with the form
-	# {pid: Int, username: String}
+func _normalize_ints(values) -> Array:
+	var result: Array = []
+	if values is Array:
+		for value in values:
+			result.append(int(value))
+	return result
 
-	if get_tree().get_rpc_sender_id() != 1:
-		return
 
+func _normalize_strings(values) -> Array:
+	var result: Array = []
+	if values is Array:
+		for value in values:
+			result.append(str(value))
+	return result
+
+
+func _normalize_cards(values) -> Array:
+	var result: Array = []
+	if values is Array:
+		for value in values:
+			if value is Array and value.size() >= 2:
+				result.append([int(value[0]), int(value[1])])
+	return result
+
+
+func _normalize_stacks(values) -> Array:
+	var result: Array = []
+	if values is Array:
+		for value in values:
+			result.append(_normalize_cards(value))
+	return result
+
+
+func _normalize_names(values) -> Array:
+	var result: Array = []
+	if values is Array:
+		for value in values:
+			if value is Array and value.size() >= 2:
+				result.append([int(value[0]), str(value[1])])
+	return result
+
+
+func update_player_names(names: Array):
+	var updated_players: Array = []
 	for player in names:
-		var index = find_player_index(player[0])
+		var pid: int = int(player[0])
+		var pname: String = str(player[1])
+		var index = find_player_index(pid)
 		if index == -1:
-			# Insert new player
 			var new_player: Player = Player.new()
-			new_player.id = player[0]
-			new_player.name = player[1]
-			players.append(new_player)
+			new_player.id = pid
+			new_player.name = pname
+			updated_players.append(new_player)
 		else:
-			# Update existing player's name
-			find_player(player[0]).name = player[1]
+			var existing = players[index]
+			existing.name = pname
+			updated_players.append(existing)
 
+	players = updated_players
 	emit_signal("player_names_changed", get_player_names())
 
 
@@ -206,21 +375,36 @@ func get_player_names() -> Array:
 	return names
 
 
-remote func update_player_cards(id: int, hand_count: int, up: Array, down_count: int, locked_up_indexes: Array):
-	if get_tree().get_rpc_sender_id() != 1:
+func update_my_cards(thand: Array, tup: Array, down_count: int, locked_up_indexes: Array):
+	# Recieve my cards from the server
+	my_hand = transferable_array_to_cards(thand)
+	my_up = []
+	for stack in tup:
+		my_up.append(transferable_array_to_cards(stack))
+	my_down_count = down_count
+
+	if table:
+		table.update_my_hand(thand)
+		table.update_my_up(tup, locked_up_indexes)
+		table.update_my_down_count(down_count)
+
+
+func update_player_cards(id: int, hand_count: int, up: Array, down_count: int, locked_up_indexes: Array):
+	var p = find_player(id)
+	if p == null:
 		return
 
-	var p = find_player(id)
 	p.hand_count = hand_count
 	p.up_cards = up
 	p.down_count = down_count
 
-	table.update_player_cards(id, up, down_count, hand_count, locked_up_indexes)
-	
+	if table:
+		table.update_player_cards(id, up, down_count, hand_count, locked_up_indexes)
+
 
 func card_to_transferable(card: Card) -> Array:
 	return [card.value, card.color]
-	
+
 
 func card_array_to_transferable(card_array: Array) -> Array:
 	var result: Array = []
@@ -231,8 +415,8 @@ func card_array_to_transferable(card_array: Array) -> Array:
 
 func transferable_to_card(transferable: Array) -> Card:
 	var result = Card.new()
-	result.value = transferable[0]
-	result.color = transferable[1]
+	result.value = int(transferable[0])
+	result.color = int(transferable[1])
 	return result
 
 
@@ -243,105 +427,69 @@ func transferable_array_to_cards(transferable_array: Array) -> Array:
 	return result
 
 
-func place_cards(cards: Array):
-	rpc_id(1, "place_cards", cards)
+func unruly_move(reason: String):
+	if table:
+		table.show_snackbar(tr(reason))
 
 
-remote func unruly_move(reason: String):
-	if get_tree().get_rpc_sender_id() != 1:
-		return
-
-	table.show_snackbar(tr(reason))
+func cards_placed(cards: Array, placer_pid: int):
+	if table:
+		table.cards_placed(cards, placer_pid)
 
 
-remote func cards_placed(cards: Array, placer_pid: int):
-	if get_tree().get_rpc_sender_id() != 1:
-		return
-
-	table.cards_placed(cards, placer_pid)
+func empty_pile():
+	if table:
+		table.empty_pile()
 
 
-func place_down_card():
-	rpc_id(1, "place_down_card")
+func update_done_trading_amount(amount: int):
+	if table:
+		var text: String = str(amount) + "/" + str(len(players)) + tr("PLAYERS_DONE")
+		table.update_done_trading_button_text(text)
 
 
-func pick_up_card(card_node: Control):
-	rpc_id(1, "pick_up_card", [card_node.value, card_node.color])
+func start_playing_phase():
+	if table:
+		table.start_playing_phase()
 
 
-remote func empty_pile():
-	if get_tree().get_rpc_sender_id() != 1:
-		return
-
-	table.empty_pile()
+func deck_amount_changed(amount: int):
+	if table:
+		table.update_deck_amount(amount)
 
 
-func leave_game():
-	rpc_id(1, "leave_game")
-	var path = "res://scenes/matchmaking/matchmaking.tscn"
-	start.call_deferred("load_and_set_scene", path)
-
-
-remote func update_done_trading_amount(amount: int):
-	if get_tree().get_rpc_sender_id() != 1:
-		return
-
-	var text: String = str(amount) + "/" + str(len(players)) + tr("PLAYERS_DONE")
-	table.update_done_trading_button_text(text)
-
-
-remote func start_playing_phase():
-	if get_tree().get_rpc_sender_id() != 1:
-		return
-
-	table.start_playing_phase()
-
-
-remote func deck_amount_changed(amount: int):
-	if get_tree().get_rpc_sender_id() != 1:
-		return
-
-	table.update_deck_amount(amount)
-
-
-remote func player_finished(pid: int, reason: String):
-	if get_tree().get_rpc_sender_id() != 1:
+func player_finished(pid: int, reason: String):
+	if table == null:
 		return
 
 	# Only care about other players for now
-	if pid != get_tree().get_network_unique_id():
+	if pid != my_id:
 		table.player_finished(pid, reason)
 	else:
 		table.i_am_finished(reason)
 
 
-remote func go_to_leaderboard(order: Array):
-	if get_tree().get_rpc_sender_id() != 1:
-		return
-
-	game.go_to_leaderboard(order)
+func go_to_leaderboard(order: Array):
+	if game:
+		game.go_to_leaderboard(order)
 
 
-remote func update_players_who_want_to_play_again(amount: int):
-	if get_tree().get_rpc_sender_id() != 1:
-		return
-
-	game.update_players_who_want_to_play_again(amount)
+func update_players_who_want_to_play_again(amount: int):
+	if game:
+		game.update_players_who_want_to_play_again(amount)
 
 
-remote func restart_game():
-	if get_tree().get_rpc_sender_id() != 1:
-		return
-		
-	game.restart_game()
+func restart_game():
+	if game:
+		game.restart_game()
 	load_and_go_to_waiting_room()
 
 
-remote func this_player_has_turn(has_turn_pid: int):
-	if get_tree().get_rpc_sender_id() != 1:
+func this_player_has_turn(has_turn_pid: int):
+	if table == null:
 		return
-		
-	if has_turn_pid == get_tree().get_network_unique_id():
+
+	if has_turn_pid == my_id:
 		table.my_turn()
 	else:
 		table.new_player_has_turn(has_turn_pid)

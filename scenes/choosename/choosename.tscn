@@ -1,127 +1,100 @@
-[gd_scene load_steps=7 format=2]
+[gd_scene format=3 uid="uid://cuv41vphentq7"]
 
-[ext_resource path="res://font/KiwiMaru80.tres" type="DynamicFont" id=1]
-[ext_resource path="res://font/KiwiMaru25.tres" type="DynamicFont" id=2]
-[ext_resource path="res://scenes/widgets/button/btn.tscn" type="PackedScene" id=3]
-[ext_resource path="res://imgs/icon.png" type="Texture" id=5]
-[ext_resource path="res://scenes/choosename/choosename.gd" type="Script" id=6]
+[ext_resource type="PackedScene" path="res://ui/background.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://ui/design_panel.tscn" id="2"]
+[ext_resource type="Theme" path="res://ui/theme.tres" id="3"]
+[ext_resource type="FontVariation" path="res://ui/fonts/chelsea-heading.tres" id="4"]
+[ext_resource type="Script" uid="uid://bo2e0xhl5hl2k" path="res://scenes/choosename/choosename.gd" id="5"]
+[ext_resource type="PackedScene" path="res://ui/design_button.tscn" id="6"]
+[ext_resource type="Script" uid="uid://bon4jf81hhuev" path="res://ui/dotted_line.gd" id="7"]
 
-[sub_resource type="Animation" id=1]
-resource_name = "enter"
-length = 0.6
-step = 0.01
-tracks/0/type = "bezier"
-tracks/0/path = NodePath("TextureRect:rect_position:x")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/keys = {
-"points": PoolRealArray( -233.362, -0.25, 0, 0.25, 0, 1050, -0.25, 0, 0.25, 0 ),
-"times": PoolRealArray( 0, 0.6 )
-}
-tracks/1/type = "bezier"
-tracks/1/path = NodePath("ColorRect:rect_size:x")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/keys = {
-"points": PoolRealArray( 1062, -0.25, 0, 0.25, 0, 0, -0.25, 0, 0.25, 0 ),
-"times": PoolRealArray( 0, 0.6 )
-}
-tracks/2/type = "bezier"
-tracks/2/path = NodePath("ColorRect:rect_position:x")
-tracks/2/interp = 1
-tracks/2/loop_wrap = true
-tracks/2/imported = false
-tracks/2/enabled = true
-tracks/2/keys = {
-"points": PoolRealArray( -33.3345, -0.25, 0, 0.25, 0, 1050, -0.25, 0, 0.25, 0 ),
-"times": PoolRealArray( 0, 0.6 )
-}
+[sub_resource type="StyleBoxEmpty" id="8"]
 
-[node name="Control" type="Control"]
+[node name="Control" type="Control" unique_id=119821102]
+layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource( 6 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
+theme = ExtResource("3")
+script = ExtResource("5")
 
-[node name="Label" type="Label" parent="."]
+[node name="Background" parent="." unique_id=360419991 instance=ExtResource("1")]
+anchors_preset = 0
+
+[node name="Panel" parent="." unique_id=580680609 instance=ExtResource("2")]
+layout_mode = 0
+anchor_left = 0.5
 anchor_top = 0.5
-anchor_right = 1.0
+anchor_right = 0.5
 anchor_bottom = 0.5
-margin_top = -160.0
-margin_bottom = -22.0
-custom_fonts/font = ExtResource( 1 )
-custom_colors/font_color = Color( 0, 0, 0, 1 )
+offset_left = -327.6
+offset_top = -147.0
+offset_right = 327.6
+offset_bottom = 147.0
+
+[node name="Title" type="Label" parent="." unique_id=203899921]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -327.6
+offset_top = -125.0
+offset_right = 327.6
+offset_bottom = -53.0
+theme_override_colors/font_color = Color(0.282353, 0.494118, 0.235294, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 42
 text = "ENTER_NAME"
-align = 1
-__meta__ = {
-"_edit_use_anchors_": false
-}
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="LineEdit" type="LineEdit" parent="."]
+[node name="NicknameInput" type="LineEdit" parent="." unique_id=1319641656]
+layout_mode = 0
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-margin_left = -172.0
-margin_top = -30.0038
-margin_right = 172.0
-margin_bottom = 19.9962
-custom_fonts/font = ExtResource( 2 )
+offset_left = -168.6
+offset_top = -32.0
+offset_right = 171.0
+offset_bottom = 15.0
+theme_override_colors/font_color = Color(0.282353, 0.494118, 0.235294, 1)
+theme_override_colors/font_placeholder_color = Color(0.282353, 0.494118, 0.235294, 0.45)
+theme_override_colors/caret_color = Color(0.282353, 0.494118, 0.235294, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("8")
+theme_override_styles/read_only = SubResource("8")
+theme_override_styles/focus = SubResource("8")
+alignment = 1
 max_length = 30
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
-[node name="anim" type="AnimationPlayer" parent="."]
-anims/enter = SubResource( 1 )
-
-[node name="coolbutton" parent="." instance=ExtResource( 3 )]
+[node name="Underline" type="Control" parent="." unique_id=606530382]
+anchors_preset = 0
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-margin_left = -91.5
-margin_top = 42.0
-margin_right = 93.5
-margin_bottom = 90.0
+offset_left = -168.6
+offset_top = 16.2
+offset_right = 171.0
+offset_bottom = 18.7
+mouse_filter = 2
+script = ExtResource("7")
+line_color = Color(0.282353, 0.494118, 0.235294, 1)
 
-[node name="ColorRect" type="ColorRect" parent="."]
-anchor_left = 1.0
+[node name="ContinueButton" parent="." unique_id=730529008 instance=ExtResource("6")]
+layout_mode = 0
+anchor_left = 0.5
 anchor_top = 0.5
-anchor_right = 1.0
+anchor_right = 0.5
 anchor_bottom = 0.5
-margin_left = -1057.33
-margin_top = -147.162
-margin_right = 4.66553
-margin_bottom = 109.838
-rect_pivot_offset = Vector2( 1100, 100 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
+offset_left = -99.6
+offset_top = 51.6
+offset_right = 97.2
+offset_bottom = 90.6
+button_label = "CONTINUE"
 
-[node name="TextureRect" type="TextureRect" parent="."]
-margin_left = -233.362
-margin_top = 126.637
-margin_right = 209.648
-margin_bottom = 750.637
-rect_scale = Vector2( 0.5, 0.5 )
-texture = ExtResource( 5 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
-[node name="Timer" type="Timer" parent="."]
-wait_time = 0.7
-one_shot = true
-autostart = true
-[connection signal="text_entered" from="LineEdit" to="." method="choose_name"]
-[connection signal="pressed" from="coolbutton" to="." method="choose_name" binds= [ false ]]
-[connection signal="timeout" from="Timer" to="." method="enter"]
-
-[editable path="coolbutton"]
+[connection signal="text_submitted" from="NicknameInput" to="." method="choose_name"]
+[connection signal="pressed" from="ContinueButton" to="." method="choose_name"]

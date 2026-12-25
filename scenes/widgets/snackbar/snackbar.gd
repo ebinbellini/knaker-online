@@ -3,26 +3,25 @@ extends Control
 
 const color: Color = Color(0.08, 0.08, 0.08)
 
-onready var tween = get_node("Tween")
-onready var label = get_node("Label")
+var tween: Tween = null
+@onready var label = get_node("Label")
 
-var ready: bool = false
+var is_ready: bool = false
 
 
 func _ready():
-	tween.interpolate_property(self, "rect_position",
-		Vector2(272, 605), Vector2(272, 500), .4,
-		Tween.TRANS_LINEAR, Tween.EASE_OUT)
-	tween.start()
+	tween = create_tween()
+	tween.tween_property(self, "position",
+		Vector2(272, 500), .4).set_trans(Tween.TRANS_LINEAR).set_ease(Tween.EASE_OUT)
+	tween.finished.connect(done_moving)
 	set_process(true)
-	tween.connect("tween_all_completed", self, "done_moving")
 
-	ready = true
+	is_ready = true
 
 
 func _process(_delta):
 	# Redraw while moving
-	update()
+	queue_redraw()
 
 
 func done_moving():
@@ -31,7 +30,6 @@ func done_moving():
 
 func _draw():
 	# Draw rounded corners
-	var size: Vector2 = rect_size
 	draw_circle_arc_poly(Vector2(size.x - 10, 10), 10, 0, 90)
 	draw_circle_arc_poly(Vector2(size.x - 10, size.y - 10), 10, 90, 180)
 	draw_circle_arc_poly(Vector2(10, size.y - 10), 10, 180, 270)
@@ -49,23 +47,25 @@ func _draw():
 
 func draw_circle_arc_poly(center, radius, angle_from, angle_to):
 	var nb_points = 48
-	var points_arc = PoolVector2Array()
-	points_arc.push_back(center)
-	var colors = PoolColorArray([color])
+	var points_arc = PackedVector2Array()
+	points_arc.append(center)
+	var colors = PackedColorArray([color])
 
 	for i in range(nb_points + 1):
-		var angle_point = deg2rad(angle_from + i * (angle_to - angle_from) / nb_points - 90)
-		points_arc.push_back(center + Vector2(cos(angle_point), sin(angle_point)) * radius)
+		var angle_point = deg_to_rad(angle_from + i * (angle_to - angle_from) / nb_points - 90)
+		points_arc.append(center + Vector2(cos(angle_point), sin(angle_point)) * radius)
 	draw_polygon(points_arc, colors)
 
 
 func leave_scene():
-	tween.interpolate_property(self, "rect_position",
-		Vector2(272, 500), Vector2(272, 605), .4,
-		Tween.TRANS_LINEAR, Tween.EASE_IN)
-	tween.start()
+	if tween and tween.is_valid():
+		tween.kill()
+
+	tween = create_tween()
+	tween.tween_property(self, "position",
+		Vector2(272, 605), .4).set_trans(Tween.TRANS_LINEAR).set_ease(Tween.EASE_IN)
+	tween.finished.connect(queue_free)
 	set_process(true)
-	tween.connect("tween_all_completed", self, "queue_free")
 
 
 func display_text(text):

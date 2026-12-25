@@ -1,30 +1,39 @@
-[gd_scene load_steps=3 format=2]
+[gd_scene load_steps=4 format=3]
 
-[ext_resource path="res://font/KiwiMaru25.tres" type="DynamicFont" id=1]
-[ext_resource path="res://scenes/waitingroom/player_name.gd" type="Script" id=2]
+[ext_resource type="FontVariation" path="res://ui/fonts/chelsea-small.tres" id="1"]
+[ext_resource type="Script" path="res://scenes/waitingroom/player_name.gd" id="2"]
 
+[sub_resource type="StyleBoxFlat" id="3"]
+content_margin_left = 2.0
+content_margin_top = 0.0
+content_margin_right = 2.0
+content_margin_bottom = 0.0
+bg_color = Color(0.615686, 0.796078, 0.572549, 1)
 
+[node name="Player" type="HBoxContainer"]
+custom_minimum_size = Vector2( 180, 26 )
+alignment = 1
+theme_override_constants/separation = 5
+script = ExtResource("2")
 
+[node name="HostBadge" type="Label" parent="."]
+visible = false
+custom_minimum_size = Vector2( 31, 14 )
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.282353, 0.494118, 0.235294, 1)
+theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("3")
+text = "HOST"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-
-[node name="Control" type="Control"]
-anchor_right = 1.0
-anchor_bottom = 1.0
-margin_right = -634.0
-margin_bottom = -564.0
-rect_min_size = Vector2( 390, 36 )
-script = ExtResource( 2 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
-[node name="name" type="Label" parent="."]
-anchor_right = 1.0
-anchor_bottom = 1.0
-custom_fonts/font = ExtResource( 1 )
-custom_colors/font_color = Color( 0, 0, 0, 1 )
-text = "Namn"
-valign = 1
-__meta__ = {
-"_edit_use_anchors_": false
-}
+[node name="Name" type="Label" parent="."]
+custom_minimum_size = Vector2( 100, 0 )
+theme_override_colors/font_color = Color(0.282353, 0.494118, 0.235294, 1)
+theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 17
+text = "Name"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true

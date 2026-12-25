@@ -6,10 +6,10 @@ var top_value: int = 1
 var top_color: int = 0
 var card_amount: int = 0
 
-onready var game: Control = get_node("../../")
-onready var background: Control = get_node("background")
-onready var cards: Button = get_node("cards")
-onready var scrollbar: HScrollBar = get_node("HScrollBar")
+@onready var game: Control = get_node("../../")
+@onready var background: Control = get_node("background")
+@onready var cards: Button = get_node("cards")
+@onready var scrollbar: HScrollBar = get_node("HScrollBar")
 
 var pilecard: Resource = preload("res://scenes/game/pile/pilecard.tscn")
 
@@ -27,8 +27,8 @@ func insert_card(value: int, color: int):
 	top_color = color
 
 	# Create the new card
-	var txtr: Texture = game.find_card_texture([value, color])
-	var card: Node2D = pilecard.instance()
+	var txtr: Texture2D = game.find_card_texture([value, color])
+	var card: Node2D = pilecard.instantiate()
 	card.set_card_type(color, value, txtr)
 	cards.add_child(card)
 
@@ -43,10 +43,11 @@ func empty_pile():
 
 	# Remove all cards
 	for card in cards.get_children():
+		cards.remove_child(card)
 		card.queue_free()
 
 
-func clicked():
+func _on_cards_pressed():
 	emit_signal("clicked")
 
 
@@ -61,7 +62,7 @@ func update_card_positions():
 
 func update_scrollbar():
 	var required_space: int = 21 + (2 + card_amount) * card_width
-	var max_scroll: int = int(required_space - rect_size.x)
+	var max_scroll: int = int(required_space - size.x)
 
 	if max_scroll <= 0:
 		scrollbar.visible = false

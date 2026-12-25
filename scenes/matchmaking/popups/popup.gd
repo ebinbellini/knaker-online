@@ -1,12 +1,12 @@
 extends ColorRect
 
-onready var anim = get_node("anim")
-onready var btn = get_node("Button")
-onready var lineedit = get_node_or_null("content/LineEdit")
+@onready var anim = get_node("anim")
+@onready var btn = get_node("Button")
+@onready var lineedit = get_node_or_null("content/LineEdit")
 
 
 func _ready():
-	btn.connect("pressed", self, "remove_popup")
+	btn.connect("pressed", Callable(self, "remove_popup"))
 
 
 func remove_popup():

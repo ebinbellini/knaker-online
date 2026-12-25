@@ -3,12 +3,10 @@ AEHO,An error has occurred,Ett fel har uppstått,エラーが発生しました,
 AGAIN,Play again,Spela igen,再びプレイ,Spille en gang til
 AYSYWTL,Are you certain that you want to leave?,Är du säker på att du vill lämna?,本当に離れたいですか,Er du sikker på att du vil forlate?
 CANCEL,Cancel,Avbryt,キャンセル,Avbryt
-CHOOSE_RNAME,Choose a name for your room,Välj ett namn till ditt rum,ルームに名前をつけて,Velg et navn til rommet ditt
 CREATE_RBTN,Create room,Skapa rum,ルームを作る,Skape rom
 DONE,Done,Klar,終わった,Klar
 DONE_TRDNG,Done trading,Klar med byten,交換は完了,Bytten klare
 ENTER_NAME,Enter a nickname,Skriv in ett namn,ニックネームを入力,Skriv in et navn
-ENTER_RNAME,Enter the name of the room,Skriv in rummets namn,ルームの名前を入力,Skriv in navnet til rommet
 HTSMT0C,You have to select more than 0 cards,Du måste välja fler än 0 kort,０より多くのカードを選びて下さい,Du må velge mer enn 0 kort
 INYTY,It's not your turn yet,Det är inte din tur ännu,まだ君の番ではない,Det er ikke din tur
 JOIN_RBTN,Join room,Gå med i rum,ルームに加わる,Bli med i rom
@@ -35,8 +33,14 @@ YMNPCDTP,You may not place cards during the trading phase,Du får inte placera k
 YMNPTCH,You may not place that card here,Du får inte spela det kortet här,そのカードはこの堆に置いてはいけません,Du får ikke plassere kortet her
 YMNPTCN,You may not play that card now,Du får inte spela det kortet ännu,そのカードはまだダメです,Du får ikke spille dette kortet ennå
 YMNPTHCH,You may not place those cards here,Du får inte spela de korten här,そのカードはこの堆に置いてはいけません,Du får ikke spille disse korten her
-PUBLIC_ROOM,Public room,Offentligt rum,公開のルーム,TODO
-PUBLIC_ROOMS,Public rooms,Offentliga rum,公開のルーム,TODO
-CLICK_TO_JOIN,Click to join,Tryck för att gå med,クリックして加わる,TODO
 SERVER_ADDR,Server address,Serveraddress,サーバーへのアドレス,TODO
 SETTINGS,Settings,Iställningar,設定,TODO
+CONTINUE,Continue,Fortsätt,続ける,Fortsett
+CREATE_BUTTON,Create,Skapa,作る,Skape
+JOIN_BUTTON,Join,Gå med,Bli med,Bli med
+START_BUTTON,Start,Starta,スタート,Start
+CONNECTING,Connecting,Ansluter,接続中,Kobler til
+ROOM_CODE,Room code,Rumskod,ルームコード,Romkode
+LOBBY_CODE,Lobby code,Lobbykod,ロビーコード,Lobbykode
+PLAYERS,Players,Spelare,プレイヤー,Spillere
+HOST,HOST,HOST,HOST,HOST

@@ -5,24 +5,24 @@ signal dropped
 signal held
 
 # What card is this
-export var value: int = 0
-export var color: int = 0
+@export var value: int = 0
+@export var color: int = 0
 
 # Only used for up cards where there can be multiple cards stacked on top of
 # each other
-export var amount: int = -1
+@export var amount: int = -1
 
 
 # Should this card not react to mouse events
-export var disabled: bool = false
+@export var disabled: bool = false
 
 # Related nodes
-onready var anim: AnimationPlayer = get_node("anim")
-onready var front: TextureRect = get_node("Control/front")
-onready var order_number: Label = get_node("Control/ordernumber")
-onready var hover_effect: Control = get_node("Control/hovereffect")
-onready var select_effect: Control = get_node("Control/selecteffect")
-onready var table: Control = get_parent().get_parent()
+@onready var anim: AnimationPlayer = get_node("anim")
+@onready var front: TextureRect = get_node("Control/front")
+@onready var order_number: Label = get_node("Control/ordernumber")
+@onready var hover_effect: Control = get_node("Control/hovereffect")
+@onready var select_effect: Control = get_node("Control/selecteffect")
+@onready var table: Control = get_parent().get_parent()
 
 var dragging: bool = false           # Is this card being dragged
 var holding: bool = false            # Is this card being held
@@ -51,16 +51,16 @@ func _ready():
 		# All other possibilities are ruled out
 		is_up_card = true
 
-	connect("mouse_entered", self, "show_hovered_style")
+	connect("mouse_entered", Callable(self, "show_hovered_style"))
 
 
 func _gui_input(event: InputEvent):
 	if not disabled and event is InputEventMouseButton:
-		if event.button_index == BUTTON_LEFT and event.pressed:
-			card_held(event.get_global_position())
+		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			card_held(event.global_position)
 	if holding or dragging:
 		if event is InputEventMouseMotion:
-			mouse_moved(event.get_global_position())
+			mouse_moved(event.global_position)
 		elif event.is_action_released("Click"):
 			disable_dragging()
 
@@ -114,7 +114,7 @@ func mouse_moved(mouse_position):
 			return
 
 	if dragging:
-		rect_position = mouse_position + mouse_rel_pos
+		position = mouse_position + mouse_rel_pos
 
 	if holding:
 		# Start dragging if mouse is moved far enough
@@ -126,7 +126,7 @@ func show_hovered_style():
 	if not disabled && not hovered:
 		hovered = true
 		table.remove_hover_on_all_cards_except(self)
-		anim.playback_speed = 1
+		anim.speed_scale = 1.0
 		anim.play("hover")
 
 
@@ -137,13 +137,13 @@ func remove_hovered_style():
 			anim.play_backwards("hover")
 
 
-func set_card_type(new_value: int, new_color: int, image: Texture):
+func set_card_type(new_value: int, new_color: int, image: Texture2D):
 	value = new_value
 	color = new_color
 	call_deferred("set_texture", image)
 
 
-func set_texture(image: Texture):
+func set_texture(image: Texture2D):
 	front.texture = image
 
 

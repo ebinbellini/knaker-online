@@ -1,0 +1,53 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://ui/art/title_logo.png" id="1"]
+[ext_resource type="PackedScene" path="res://ui/design_panel.tscn" id="2"]
+[ext_resource type="FontVariation" path="res://ui/fonts/chelsea-title.tres" id="3"]
+[ext_resource type="Script" path="res://ui/fit_parent.gd" id="4"]
+
+[node name="TitleArt" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4")
+
+[node name="Panel" parent="." instance=ExtResource("2")]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -327.6
+offset_top = -76.8
+offset_right = 327.6
+offset_bottom = 76.8
+
+[node name="Logo" type="TextureRect" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -85.8
+offset_top = -200.4
+offset_right = 80.4
+offset_bottom = -27.6
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("1")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -327.6
+offset_top = -73.4
+offset_right = 327.6
+offset_bottom = 80.2
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 83
+theme_override_colors/font_color = Color(0.282353, 0.494118, 0.235294, 1)
+text = "Knåker Online"
+horizontal_alignment = 1
+vertical_alignment = 1

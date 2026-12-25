@@ -1,7 +1,7 @@
 extends Control
 
-onready var card_counter: Label = get_node("cards/card3/Label")
-onready var anim: AnimationPlayer = get_node("anim")
+@onready var card_counter: Label = get_node("cards/card3/Label")
+@onready var anim: AnimationPlayer = get_node("anim")
 
 var shall_we_dance: bool = false
 

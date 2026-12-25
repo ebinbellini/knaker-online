@@ -16,26 +16,26 @@
 extends Control
 
 # Child nodes
-onready var banner: Control = get_node("banner")
-onready var chance: Button = get_node("passbuttons/chance")
-onready var deck: Control = get_node("deck")
-onready var deselect_button: TextureButton = get_node("handbuttons/clearselect")
-onready var done_trading_button: Button = get_node("donetrading")
-onready var done_trading_label: Label = get_node("donetradinglabel")
-onready var iamdone: Label = get_node("iamdone")
-onready var my_down: Control = get_node("mydown")
-onready var my_hand: Control = get_node("myhand/hbox")
-onready var my_up: Control = get_node("myup")
-onready var opponents: Control = get_node("opponents")
-onready var pass_buttons: Control = get_node("passbuttons")
-onready var pickup: Button = get_node("passbuttons/pickup")
-onready var pile: Control = get_node("pile")
+@onready var banner: Control = get_node("banner")
+@onready var chance: Button = get_node("passbuttons/chance")
+@onready var deck: Control = get_node("deck")
+@onready var deselect_button: TextureButton = get_node("handbuttons/clearselect")
+@onready var done_trading_button: Button = get_node("donetrading")
+@onready var done_trading_label: Label = get_node("donetradinglabel")
+@onready var iamdone: Label = get_node("iamdone")
+@onready var my_down: Control = get_node("mydown")
+@onready var my_hand: Control = get_node("myhand/hbox")
+@onready var my_up: Control = get_node("myup")
+@onready var opponents: Control = get_node("opponents")
+@onready var pass_buttons: Control = get_node("passbuttons")
+@onready var pickup: Button = get_node("passbuttons/pickup")
+@onready var pile: Control = get_node("pile")
 
 # Other related nodes
-onready var net: Node = get_node("/root/net")
-onready var game: Control = get_parent()
+@onready var net: Node = get_node("/root/net")
+@onready var game: Control = get_parent()
 
-export var mycard = preload("res://scenes/game/cards/mycard.tscn")
+@export var mycard = preload("res://scenes/game/cards/mycard.tscn")
 var opponent_cards = preload("res://scenes/game/cards/opponent_cards.tscn")
 var snackbar = preload("res://scenes/widgets/snackbar/snackbar.tscn")
 
@@ -48,10 +48,9 @@ var turn_pid: int = 0
 func _ready():
 	# The down cards are not inserted dynamically
 	for card in my_down.get_children():
-		card.connect("held", self, "card_held")
-		card.connect("dropped", self, "card_dropped")
-		# TODO check if selecting down cards works
-		card.connect("clicked", self, "card_clicked")
+		card.connect("held", Callable(self, "card_held"))
+		card.connect("dropped", Callable(self, "card_dropped"))
+		card.connect("clicked", Callable(self, "card_clicked"))
 
 
 func _gui_input(event: InputEvent):
@@ -60,7 +59,7 @@ func _gui_input(event: InputEvent):
 
 	if is_instance_valid(held_card):
 		if event is InputEventMouseMotion:
-			held_card.mouse_moved(event.get_global_position())
+			held_card.mouse_moved(event.global_position)
 		elif event.is_action_released("Click"):
 			held_card.disable_dragging()
 
@@ -92,9 +91,9 @@ func update_my_up(new_up: Array, locked_indexes: Array):
 			var card_node: Control = create_card_node(new_top)
 			my_up.add_child(card_node)
 			card_node.set_stack_cards(new_stack)
-			card_node.connect("held", self, "card_held")
-			card_node.connect("clicked", self, "card_clicked")
-			card_node.connect("dropped", self, "card_dropped")
+			card_node.connect("held", Callable(self, "card_held"))
+			card_node.connect("clicked", Callable(self, "card_clicked"))
+			card_node.connect("dropped", Callable(self, "card_dropped"))
 
 			# Is the card locked?
 			var index = new_up.find(new_stack)
@@ -133,9 +132,9 @@ func insert_card_in_container(card: Array, container: Control) -> Control:
 	# Create card node
 	var card_node = create_card_node(card)
 	container.add_child(card_node)
-	card_node.connect("held", self, "card_held")
-	card_node.connect("clicked", self, "card_clicked")
-	card_node.connect("dropped", self, "card_dropped")
+	card_node.connect("held", Callable(self, "card_held"))
+	card_node.connect("clicked", Callable(self, "card_clicked"))
+	card_node.connect("dropped", Callable(self, "card_dropped"))
 
 	insert_card_node_in_container(card_node, container)
 
@@ -174,31 +173,31 @@ func card_dropped(card: Control):
 	else:
 		# Trading phase
 		if card.get_parent().name == "myup" and is_mouse_over_node(my_hand):
-			net.rpc_id(1, "pick_up_card", [card.value, card.color])
+			net.pick_up_card(card)
 		elif card.get_parent().name == "hbox" and is_mouse_over_node(my_up):
 			var length = len(my_up.get_children())
 			# Loop backwards over cards
 			for i in range(length - 1, -1, -1):
 				var up_card: Control = my_up.get_child(i)
 				if is_mouse_over_node(up_card):
-					net.rpc_id(1, "put_down_card", [card.value, card.color], i)
+					net.put_down_card([card.value, card.color], i)
 					return
 
 			# No specific card hovered
-			net.rpc_id(1, "put_down_card", [card.value, card.color], -1)
+			net.put_down_card([card.value, card.color], -1)
 		elif is_mouse_over_node(opponents):
 			# Find which up card in which opponent's possession is hovered over
 			for opponent in opponents.get_children():
 				var up_cards = opponent.get_node("upcards").get_children()
 				for i in len(up_cards):
 					if is_mouse_over_node(up_cards[i]):
-						net.rpc_id(1, "place_card_on_opponent", [card.value, card.color], opponent.pid, i)
+						net.place_card_on_opponent([card.value, card.color], opponent.pid, i)
 						return
 
 
 func is_mouse_over_node(node: Control):
 	var pos_min: Vector2 = node.get_global_position()
-	var pos_max: Vector2 = node.get_global_position() + node.rect_size
+	var pos_max: Vector2 = node.get_global_position() + node.size
 
 	# Check if mouse is within a given rectangle on the viewport
 	var mp: Vector2 = get_viewport().get_mouse_position()
@@ -207,7 +206,7 @@ func is_mouse_over_node(node: Control):
 
 func create_card_node(card: Array) -> Control:
 	var texture = game.find_card_texture(card)
-	var card_node = mycard.instance()
+	var card_node = mycard.instantiate()
 	card_node.set_card_type(card[0], card[1], texture)
 	return card_node
 
@@ -222,8 +221,8 @@ func is_card_in_container(card: Array, container: Node) -> bool:
 
 func insert_enemy_players(players: Array):
 	for player in players:
-		if player.id != get_tree().get_network_unique_id():
-			var opc: Control = opponent_cards.instance()
+		if player.id != net.get_my_id():
+			var opc: Control = opponent_cards.instantiate()
 			opc.set_player_data(player.id, player.name)
 			opponents.add_child(opc)
 
@@ -328,7 +327,7 @@ func card_clicked(card_node: Control):
 			# In trading phase
 
 			# Move card to up cards
-			net.rpc_id(1, "put_down_card", [card_node.value, card_node.color], -1)
+			net.put_down_card([card_node.value, card_node.color], -1)
 	
 	update_card_availability()
 
@@ -383,7 +382,7 @@ func get_selected_cards() -> Array:
 
 func place_selected_cards():
 	var placing: Array = get_selected_cards()
-	placing.sort_custom(self, "sort_card_placements")
+	placing.sort_custom(Callable(self, "sort_card_placements"))
 	request_placing_of_cards(placing)
 
 
@@ -404,7 +403,7 @@ func sort_card_placements(card1, card2):
 
 
 func show_snackbar(text: String):
-	var inst: Control = snackbar.instance()
+	var inst: Control = snackbar.instantiate()
 	add_child(inst)
 	inst.display_text(text)
 
@@ -414,7 +413,7 @@ func cards_placed(cards, placer_pid):
 		pile.insert_card(card[0], card[1])
 
 	# Check if the cards were placed by me
-	if placer_pid == get_tree().get_network_unique_id():
+	if placer_pid == net.get_my_id():
 		move_accepted()
 
 
@@ -494,7 +493,7 @@ func empty_pile():
 
 func send_done_trading():
 	done_trading_button.visible = false
-	net.rpc_id(1, "done_trading")
+	net.done_trading()
 
 	
 func update_done_trading_button_text(text: String):
@@ -525,11 +524,11 @@ func update_deck_amount(amount: int):
 
 
 func take_chance():
-	net.rpc_id(1, "take_chance")
+	net.take_chance()
 
 
 func pick_up_cards():
-	net.rpc_id(1, "pick_up_cards")
+	net.pick_up_cards()
 
 
 func player_finished(pid: int, reason: String):
@@ -549,7 +548,7 @@ func i_am_finished(reason: String):
 
 func my_turn():
 	player_lost_turn(turn_pid)
-	turn_pid = get_tree().get_network_unique_id()
+	turn_pid = net.get_my_id()
 	pile.set_is_my_turn(true)
 
 	pass_buttons.visible = true

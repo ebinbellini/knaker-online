@@ -13,10 +13,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-extends Node
+extends ColorRect
 
 
-var time_max = 50
 var first_load = true
 var timer_done = false
 var loaded_scene = null
@@ -24,12 +23,11 @@ var scene_to_move = null
 var scenes_to_remove = []
 
 
-onready var animator: AnimationPlayer = get_node("AnimationPlayer")
-onready var timer: Timer = get_node("Timer")
-onready var remove_timer: Timer = get_node("RemoveTimer")
-onready var neterranim: Node = get_node("../neterror/anim")
-onready var loader_vid: VideoPlayer = get_node("VideoPlayer")
-onready var next_node: Control = get_node("/root/start/Next")
+@onready var animator: AnimationPlayer = get_node("AnimationPlayer")
+@onready var timer: Timer = get_node("Timer")
+@onready var remove_timer: Timer = get_node("RemoveTimer")
+@onready var neterranim: AnimationPlayer = get_node("../neterror/anim")
+@onready var next_node: Control = get_node("/root/start/Next")
 
 
 func _ready():
@@ -37,13 +35,7 @@ func _ready():
 
 
 func connected_ok():
-	var path = "res://scenes/choosename/choosename.tscn"
-	var loader = ResourceLoader.load_interactive(path)
-	if loader == null:
-		print("could not start loading")
-		return
-
-	load_interactively(loader)
+	load_scene("res://scenes/choosename/choosename.tscn")
 
 
 func network_error():
@@ -55,12 +47,11 @@ func hide_network_error():
 
 
 func start_netclient_node():
-	get_tree().connect("connected_to_server", self, "connected_ok")
-	get_tree().connect("connection_failed", self, "network_error")
-	get_tree().connect("server_disconnected", self, "network_error")
-
 	var net_scene = load("res://scenes/net/net.tscn")
-	var inst = net_scene.instance()
+	var inst = net_scene.instantiate()
+	inst.connect("connected_to_server", Callable(self, "connected_ok"))
+	inst.connect("connection_failed", Callable(self, "network_error"))
+	inst.connect("server_disconnected", Callable(self, "network_error"))
 	get_node("/root").call_deferred("add_child", inst)
 
 
@@ -68,6 +59,7 @@ func remove_old_scenes():
 	for scene in scenes_to_remove:
 		if is_instance_valid(scene):
 			scene.queue_free()
+	scenes_to_remove.clear()
 
 
 func load_and_set_scene(path):
@@ -77,40 +69,38 @@ func load_and_set_scene(path):
 			scenes_to_remove.append(child)
 
 	# Start loading
-	var loader = ResourceLoader.load_interactive(path)
-	load_interactively(loader)
+	load_scene(path)
 
-	# Remove old scenes in 1 second
+	# Remove old scenes shortly after the new one is on screen
 	remove_timer.start()
 
 
-func load_interactively(loader):
-	if loader == null:
+func load_scene(path):
+	var err = ResourceLoader.load_threaded_request(path)
+	if err != OK:
+		print("could not start loading: ", path)
 		return
+	load_interactively(path)
 
-	var t = OS.get_ticks_msec()
-	while OS.get_ticks_msec() < t + time_max:
-		var err = loader.poll()
 
-		if err == ERR_FILE_EOF:
-			var resource = loader.get_resource()
-			loader = null
-			set_new_scene(resource)
-			break
-		elif err != OK:
-			print(err)
-			loader = null
-			break
+func load_interactively(path):
+	while true:
+		var status = ResourceLoader.load_threaded_get_status(path)
+		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			set_new_scene(ResourceLoader.load_threaded_get(path))
+			return
+		elif status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			print("could not load scene: ", path)
+			return
+		await get_tree().process_frame
 
-	load_interactively(loader)
-			
 
 func set_new_scene(scene):
 	if first_load:
 		timer.start()
 		first_load = false
 	loaded_scene = scene
-	if (timer_done):
+	if timer_done:
 		set_scene(scene)
 
 
@@ -120,7 +110,7 @@ func set_scene(scene):
 
 
 func insert_node(scene):
-	var inst = scene.instance()
+	var inst = scene.instantiate()
 	next_node.add_child(inst)
 
 	scene_to_move = inst
@@ -129,8 +119,8 @@ func insert_node(scene):
 
 
 func _on_Timer_timeout():
-	timer_done = true;
-	if (is_instance_valid(loaded_scene)):
+	timer_done = true
+	if is_instance_valid(loaded_scene):
 		set_scene(loaded_scene)
 
 
@@ -141,7 +131,3 @@ func move_timer_done():
 
 		var parent2 = parent.get_parent()
 		parent2.move_child(parent, parent2.get_child_count())
-
-
-func restart_loader_video():
-	loader_vid.play()

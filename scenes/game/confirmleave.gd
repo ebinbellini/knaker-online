@@ -1,7 +1,7 @@
 extends "res://scenes/matchmaking/popups/popup.gd"
 
 
-onready var net = get_node("/root/net")
+@onready var net = get_node("/root/net")
 
 
 func confirm():

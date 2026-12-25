@@ -1,0 +1,14 @@
+[gd_resource type="Theme" load_steps=3 format=3]
+
+[ext_resource type="FontFile" path="res://ui/fonts/chelsea-regular.ttf" id="1"]
+[ext_resource type="FontFile" path="res://ui/fonts/adwaita-mono-regular.ttf" id="2"]
+
+[resource]
+default_font = ExtResource("1")
+default_font_size = 20
+Label/colors/font_color = Color(0.282353, 0.494118, 0.235294, 1)
+LineEdit/colors/font_color = Color(0.282353, 0.494118, 0.235294, 1)
+LineEdit/colors/font_placeholder_color = Color(0.282353, 0.494118, 0.235294, 0.45)
+LineEdit/colors/caret_color = Color(0.282353, 0.494118, 0.235294, 1)
+LinkButton/colors/font_color = Color(0.282353, 0.494118, 0.235294, 1)
+LinkButton/colors/font_hover_color = Color(0.337255, 0.552941, 0.286275, 1)

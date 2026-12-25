@@ -1,10 +1,10 @@
 [gd_scene load_steps=7 format=2]
 
-[ext_resource path="res://font/KiwiMaru18.tres" type="DynamicFont" id=1]
+[ext_resource path="res://font/KiwiMaru18.tres" type="FontFile" id=1]
 [ext_resource path="res://scenes/widgets/button/flatbtn.tscn" type="PackedScene" id=2]
 [ext_resource path="res://scenes/widgets/button/btn.tscn" type="PackedScene" id=3]
 [ext_resource path="res://scenes/game/confirmleave.gd" type="Script" id=4]
-[ext_resource path="res://imgs/popup.svg" type="Texture" id=5]
+[ext_resource path="res://imgs/popup.svg" type="Texture2D" id=5]
 
 [sub_resource type="Animation" id=1]
 resource_name = "popup"
@@ -17,40 +17,40 @@ tracks/0/loop_wrap = true
 tracks/0/imported = false
 tracks/0/enabled = true
 tracks/0/keys = {
-"times": PoolRealArray( 0, 0.22 ),
-"transitions": PoolRealArray( 1, 1 ),
+"times": PackedFloat32Array( 0, 0.22 ),
+"transitions": PackedFloat32Array( 1, 1 ),
 "update": 0,
 "values": [ Color( 0, 0, 0, 0 ), Color( 0, 0, 0, 0.168627 ) ]
 }
 tracks/1/type = "bezier"
-tracks/1/path = NodePath("content:rect_position:y")
+tracks/1/path = NodePath("content:position:y")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/imported = false
 tracks/1/enabled = true
 tracks/1/keys = {
-"points": PoolRealArray( 140, -0.25, 0, 0.25, 0, 131, -0.25, 0, 0.25, 0 ),
-"times": PoolRealArray( 0, 0.22 )
+"points": PackedFloat32Array( 140, -0.25, 0, 0.25, 0, 131, -0.25, 0, 0.25, 0 ),
+"times": PackedFloat32Array( 0, 0.22 )
 }
 tracks/2/type = "bezier"
-tracks/2/path = NodePath("content:rect_scale:x")
+tracks/2/path = NodePath("content:scale:x")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/imported = false
 tracks/2/enabled = true
 tracks/2/keys = {
-"points": PoolRealArray( 0.85, -0.25, 0, 0.25, 0, 1, -0.25, 0, 0.25, 0 ),
-"times": PoolRealArray( 0, 0.22 )
+"points": PackedFloat32Array( 0.85, -0.25, 0, 0.25, 0, 1, -0.25, 0, 0.25, 0 ),
+"times": PackedFloat32Array( 0, 0.22 )
 }
 tracks/3/type = "bezier"
-tracks/3/path = NodePath("content:rect_scale:y")
+tracks/3/path = NodePath("content:scale:y")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/imported = false
 tracks/3/enabled = true
 tracks/3/keys = {
-"points": PoolRealArray( 0.85, -0.25, 0, 0.25, 0, 1, -0.25, 0, 0.25, 0 ),
-"times": PoolRealArray( 0, 0.22 )
+"points": PackedFloat32Array( 0.85, -0.25, 0, 0.25, 0, 1, -0.25, 0, 0.25, 0 ),
+"times": PackedFloat32Array( 0, 0.22 )
 }
 tracks/4/type = "value"
 tracks/4/path = NodePath("content:modulate")
@@ -59,8 +59,8 @@ tracks/4/loop_wrap = true
 tracks/4/imported = false
 tracks/4/enabled = true
 tracks/4/keys = {
-"times": PoolRealArray( 0, 0.22 ),
-"transitions": PoolRealArray( 1, 1 ),
+"times": PackedFloat32Array( 0, 0.22 ),
+"transitions": PackedFloat32Array( 1, 1 ),
 "update": 0,
 "values": [ Color( 1, 1, 1, 0 ), Color( 1, 1, 1, 1 ) ]
 }
@@ -71,8 +71,8 @@ tracks/5/loop_wrap = true
 tracks/5/imported = false
 tracks/5/enabled = true
 tracks/5/keys = {
-"times": PoolRealArray( 0, 0.04, 0.22 ),
-"transitions": PoolRealArray( 1, 1, 1 ),
+"times": PackedFloat32Array( 0, 0.04, 0.22 ),
+"transitions": PackedFloat32Array( 1, 1, 1 ),
 "update": 1,
 "values": [ false, true, true ]
 }
@@ -81,10 +81,10 @@ tracks/5/keys = {
 visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
-margin_left = -0.420288
-margin_top = 1.16635
-margin_right = -0.420288
-margin_bottom = 1.16638
+offset_left = -0.420288
+offset_top = 1.16635
+offset_right = -0.420288
+offset_bottom = 1.16638
 color = Color( 0, 0, 0, 0 )
 script = ExtResource( 4 )
 __meta__ = {
@@ -98,7 +98,7 @@ anims/popup = SubResource( 1 )
 anchor_right = 1.0
 anchor_bottom = 1.0
 focus_mode = 1
-enabled_focus_mode = 1
+focus_mode = 1
 flat = true
 __meta__ = {
 "_edit_use_anchors_": false
@@ -110,12 +110,12 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-margin_left = -237.0
-margin_top = -160.0
-margin_right = 237.0
-margin_bottom = 116.0
-rect_scale = Vector2( 0.85, 0.85 )
-rect_pivot_offset = Vector2( 259, 150 )
+offset_left = -237.0
+offset_top = -160.0
+offset_right = 237.0
+offset_bottom = 116.0
+scale = Vector2( 0.85, 0.85 )
+pivot_offset = Vector2( 259, 150 )
 __meta__ = {
 "_edit_use_anchors_": false
 }
@@ -123,43 +123,44 @@ __meta__ = {
 [node name="TextureRect" type="TextureRect" parent="content"]
 anchor_right = 1.0
 anchor_bottom = 0.956
-margin_left = -676.023
-margin_top = -413.842
-margin_right = 738.977
-margin_bottom = 435.226
-rect_scale = Vector2( 0.25, 0.15 )
-rect_pivot_offset = Vector2( 900, 550 )
+offset_left = -676.023
+offset_top = -413.842
+offset_right = 738.977
+offset_bottom = 435.226
+scale = Vector2( 0.25, 0.15 )
+pivot_offset = Vector2( 900, 550 )
 texture = ExtResource( 5 )
 __meta__ = {
 "_edit_use_anchors_": false
 }
 
 [node name="Label" type="Label" parent="content"]
-margin_left = 35.0683
-margin_top = 79.1436
-margin_right = 427.068
-margin_bottom = 124.144
-custom_fonts/font = ExtResource( 1 )
+offset_left = 35.0683
+offset_top = 79.1436
+offset_right = 427.068
+offset_bottom = 124.144
+theme_override_fonts/font = ExtResource( 1 )
+theme_override_font_sizes/font_size = 18
 text = "AYSYWTL"
 __meta__ = {
 "_edit_use_anchors_": false
 }
 
 [node name="coolbutton" parent="content" instance=ExtResource( 3 )]
-margin_left = 258.837
-margin_top = 148.71
-margin_right = 404.837
-margin_bottom = 190.71
+offset_left = 258.837
+offset_top = 148.71
+offset_right = 404.837
+offset_bottom = 190.71
 
 [node name="Label" parent="content/coolbutton" index="2"]
 anchor_left = 0.033
 anchor_top = 0.167
 anchor_right = 0.986
 anchor_bottom = 0.896
-margin_left = 0.00400019
-margin_top = -0.0160007
-margin_right = -0.0320129
-margin_bottom = -0.00800323
+offset_left = 0.00400019
+offset_top = -0.0160007
+offset_right = -0.0320129
+offset_bottom = -0.00800323
 text = "LEAVE"
 
 [node name="coolbutton2" parent="content" instance=ExtResource( 2 )]
@@ -167,10 +168,10 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-margin_left = -335.846
-margin_top = -116.25
-margin_right = -184.846
-margin_bottom = -74.2501
+offset_left = -335.846
+offset_top = -116.25
+offset_right = -184.846
+offset_bottom = -74.2501
 
 [node name="Label" parent="content/coolbutton2" index="2"]
 text = "CANCEL"
